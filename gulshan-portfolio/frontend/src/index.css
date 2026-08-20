@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg-dark text-text-primary antialiased font-sans;
+    background-color: #080811;
+    overflow-x: hidden;
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #080811;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #1e1e38;
+    border-radius: 4px;
+    border: 2px solid #080811;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2d2d54;
+  }
+
+  /* Text selection highlight */
+  ::selection {
+    background-color: rgba(139, 92, 246, 0.35);
+    color: #ffffff;
+  }
+}
+
+@layer components {
+  /* Section standard layout wrapper */
+  .section-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28;
+  }
+
+  /* Glassmorphism panel styling */
+  .glass-panel {
+    @apply bg-bg-surface/75 backdrop-blur-xl border border-glass-border shadow-glass-card;
+  }
+
+  /* Glass card with gentle hover reaction */
+  .glass-card {
+    @apply bg-bg-surface/50 hover:bg-bg-surface/80 backdrop-blur-md border border-glass-border hover:border-glass-border-hover transition-all duration-300 rounded-2xl;
+  }
+
+  /* Floating pill badge */
+  .glass-pill {
+    @apply bg-white/[0.04] hover:bg-white/[0.08] backdrop-blur-md border border-white/[0.08] rounded-full px-3.5 py-1 text-xs font-medium tracking-wide transition-colors;
+  }
+
+  /* Elegant gradient typography */
+  .gradient-text {
+    @apply bg-gradient-to-r from-violet-400 via-indigo-200 to-blue-400 bg-clip-text text-transparent;
+  }
+
+  .gradient-text-accent {
+    @apply bg-gradient-to-r from-accent-purple via-accent-pink to-accent-blue bg-clip-text text-transparent;
+  }
+
+  /* Subtle ambient background glow orb */
+  .ambient-glow {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Subtle background grid pattern */
+  .grid-pattern {
+    background-size: 40px 40px;
+    background-image: 
+      linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  }
+}

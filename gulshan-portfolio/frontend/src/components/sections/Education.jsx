@@ -1,188 +1,291 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  FiBookOpen, 
   FiAward, 
   FiCalendar, 
-  FiShield, 
+  FiBookOpen, 
+  FiMapPin, 
+  FiX, 
+  FiCheck,
+  FiShield
 } from 'react-icons/fi';
 import { FaReact, FaJava } from 'react-icons/fa';
 import { SiGooglecloud } from 'react-icons/si';
 import { educationData, certificationsData } from '../../data/portfolioData';
-import SectionHeading from '../common/SectionHeading';
+import { soundManager } from '../../utils/soundEffects';
+
+function getCertIcon(badge) {
+  switch (badge) {
+    case 'Web Development': return <FaReact className="text-[#00F0FF]" />;
+    case 'Core CS & DSA': return <FaJava className="text-[#00FF88]" />;
+    case 'AI & Cloud': return <SiGooglecloud className="text-[#D980FA]" />;
+    case 'Cybersecurity': return <FiShield className="text-[#FFB800]" />;
+    default: return <FiAward className="text-[#00F0FF]" />;
+  }
+}
 
 export default function Education() {
-  const getCertIcon = (badge) => {
-    switch (badge) {
-      case 'Web Development':
-        return <FaReact className="text-[#61dafb]" />;
-      case 'Core CS & DSA':
-        return <FaJava className="text-[#f89820]" />;
-      case 'Cybersecurity':
-        return <FiShield className="text-[#10b981]" />;
-      case 'AI & Cloud':
-        return <SiGooglecloud className="text-[#4285f4]" />;
-      default:
-        return <FiAward className="text-accent-purple" />;
-    }
+  const [activeCert, setActiveCert] = useState(null);
+
+  const handleOpenCert = (cert) => {
+    soundManager.play('modal');
+    setActiveCert(cert);
+  };
+
+  const handleCloseCert = () => {
+    soundManager.play('click');
+    setActiveCert(null);
   };
 
   return (
-    <section id="education" className="relative py-20 md:py-28 overflow-hidden scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <SectionHeading
-          eyebrow="ACADEMIC & PROFESSIONAL PATH"
-          title="Education & Certifications"
-          subtitle="My academic milestones in Computer Science Engineering and industry-recognized certifications."
-        />
+    <div className="space-y-0 select-none">
+      
+      {/* ======================================================== */}
+      {/* 1. 3D CERTIFICATIONS GALLERY WALL SECTION                */}
+      {/* ======================================================== */}
+      <section 
+        id="certifications" 
+        className="w-full bg-[#080808] text-white antialiased px-4 sm:px-6 md:px-8 lg:px-10 pt-20 sm:pt-28 pb-20 sm:pb-28 relative overflow-hidden border-t border-white/10"
+      >
+        <div className="absolute top-1/4 -right-32 w-80 h-80 rounded-full bg-[#00F0FF]/10 blur-[100px] pointer-events-none" />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10">
-          {/* ========================================================================= */}
-          {/* LEFT COLUMN: Academic Education Timeline (7 Cols)                        */}
-          {/* ========================================================================= */}
-          <div className="lg:col-span-7 flex flex-col justify-start">
-            <div className="flex items-center gap-2.5 mb-6 sm:mb-8">
-              <div className="w-9 h-9 rounded-xl bg-accent-purple/10 border border-accent-purple/25 flex items-center justify-center text-accent-purple text-lg shadow-sm">
-                <FiBookOpen />
+        <div className="max-w-7xl mx-auto flex flex-col gap-10 sm:gap-14 relative z-10">
+          
+          <div className="flex flex-col items-center text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6 }}
+            >
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141415] border border-[#00F0FF]/40 text-xs font-mono font-bold text-[#00F0FF] uppercase tracking-widest mb-3">
+                <FiAward className="text-sm" />
+                <span>STUDY & CREDENTIALS // CHAPTER 05</span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold font-display text-white">
-                Academic Journey
-              </h3>
-            </div>
 
-            {/* Timeline Wrapper */}
-            <div className="relative pl-6 sm:pl-8 border-l border-white/10 space-y-8 sm:space-y-10">
-              {educationData.map((item, index) => (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ duration: 0.5, delay: index * 0.12 }}
-                  className="relative group"
+              <h2 className="font-black uppercase text-center text-white tracking-tight hero-heading text-3xl sm:text-5xl md:text-6xl mb-3">
+                MILESTONES & <span className="bg-gradient-to-r from-[#00F0FF] via-[#00FF88] to-[#D980FA] bg-clip-text text-transparent">CERTIFICATIONS.</span>
+              </h2>
+
+              <p className="text-xs sm:text-sm font-mono text-[#BBCCD7]/70 uppercase tracking-widest max-w-xl mx-auto">
+                Certificates are milestones • The real achievement is continuous mastery
+              </p>
+            </motion.div>
+          </div>
+
+          {/* 3D CERTIFICATES WALL GALLERY */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            {certificationsData.map((cert, index) => (
+              <motion.div
+                key={cert.id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: index * 0.08 }}
+                onMouseEnter={() => soundManager.play('hover')}
+                onClick={() => handleOpenCert(cert)}
+                style={{ perspective: 1000 }}
+                className="group cursor-pointer"
+              >
+                <div
+                  className={`p-5 sm:p-6 rounded-2xl bg-[#141415]/90 border ${cert.neonBorder} hover:border-[#00F0FF] backdrop-blur-xl shadow-[0_10px_24px_rgba(0,0,0,0.85)] flex flex-col justify-between transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-[0_15px_30px_rgba(0,240,255,0.25)] h-full relative overflow-hidden`}
                 >
-                  {/* Timeline Bullet Node */}
-                  <div className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-bg-dark border-2 border-accent-purple group-hover:border-accent-cyan transition-colors flex items-center justify-center shadow-glow-purple/40">
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent-purple group-hover:bg-accent-cyan transition-colors" />
-                  </div>
-
-                  {/* Card Container */}
-                  <div className="bg-bg-surface/50 hover:bg-bg-surface/80 border border-white/[0.08] hover:border-accent-purple/30 backdrop-blur-md rounded-2xl p-5 sm:p-6 transition-all duration-300 shadow-glass-card">
-                    {/* Header Row: Duration & Score */}
-                    <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-mono text-accent-purple">
-                        <FiCalendar className="text-xs" />
-                        {item.duration}
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <div className="p-2.5 rounded-xl bg-black/60 border border-white/10 text-lg shadow-inner">
+                        {getCertIcon(cert.badge)}
+                      </div>
+                      <span className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider ${cert.tagBg}`}>
+                        {cert.badge}
                       </span>
-                      {item.score && (
-                        <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-accent-cyan/10 border border-accent-cyan/25 text-accent-cyan">
-                          {item.score}
-                        </span>
-                      )}
                     </div>
 
-                    {/* Degree & Institution */}
-                    <h4 className="text-lg font-bold font-display text-white mb-1">
-                      {item.degree}
-                    </h4>
-                    <p className="text-xs sm:text-sm font-medium text-text-secondary mb-3">
-                      {item.institution} {item.location ? `• ${item.location}` : ''}
+                    <h3 className="text-base sm:text-lg font-black uppercase tracking-tight hero-heading text-white mb-1.5 group-hover:text-[#00F0FF] transition-colors">
+                      {cert.title}
+                    </h3>
+
+                    <p className={`text-xs font-mono font-semibold mb-2 ${cert.accentColor}`}>
+                      {cert.issuer}
                     </p>
 
-                    {/* Description */}
-                    <p className="text-xs sm:text-sm text-text-muted leading-relaxed mb-4">
-                      {item.description}
+                    <p className="text-xs text-[#BBCCD7] leading-relaxed font-sans mb-4">
+                      {cert.description}
                     </p>
-
-                    {/* Coursework Pills */}
-                    {item.coursework && (
-                      <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/[0.05]">
-                        {item.coursework.map((course, idx) => (
-                          <span
-                            key={idx}
-                            className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/[0.06] text-text-secondary"
-                          >
-                            {course}
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
-                </motion.div>
-              ))}
-            </div>
+
+                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-[#BBCCD7]/70">
+                    <span className="flex items-center gap-1">
+                      <FiCalendar /> {cert.period}
+                    </span>
+                    <span className="text-[#00FF88] font-bold flex items-center gap-1">
+                      <FiCheck /> Verified
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
           </div>
 
-          {/* ========================================================================= */}
-          {/* RIGHT COLUMN: Certifications & Training Badges (5 Cols)                  */}
-          {/* ========================================================================= */}
-          <div className="lg:col-span-5 flex flex-col justify-start">
-            <div className="flex items-center gap-2.5 mb-6 sm:mb-8">
-              <div className="w-9 h-9 rounded-xl bg-accent-blue/10 border border-accent-blue/25 flex items-center justify-center text-accent-blue text-lg shadow-sm">
-                <FiAward />
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold font-display text-white">
-                Certifications & Training
-              </h3>
-            </div>
-
-            {/* Certifications Card Grid */}
-            <div className="space-y-4">
-              {certificationsData.map((cert, index) => (
-                <motion.div
-                  key={cert.id}
-                  initial={{ opacity: 0, y: 15 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ duration: 0.45, delay: index * 0.1 }}
-                  whileHover={{ y: -3 }}
-                  className="bg-bg-surface/50 hover:bg-bg-surface/80 border border-white/[0.08] hover:border-accent-blue/40 backdrop-blur-md rounded-2xl p-5 transition-all duration-300 shadow-glass-card group"
-                >
-                  <div className="flex items-start gap-4">
-                    {/* Certification Icon */}
-                    <div 
-                      className="w-11 h-11 rounded-xl flex-shrink-0 flex items-center justify-center border border-white/10 text-xl shadow-inner group-hover:scale-105 transition-transform"
-                      style={{
-                        backgroundColor: `${cert.accentColor}18`,
-                      }}
-                    >
-                      {getCertIcon(cert.badge)}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      {/* Badge & Period */}
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-accent-cyan">
-                          {cert.badge}
-                        </span>
-                        <span className="text-[11px] font-mono text-text-muted">
-                          {cert.period}
-                        </span>
-                      </div>
-
-                      {/* Title */}
-                      <h4 className="text-sm sm:text-base font-bold font-display text-white group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-accent-blue group-hover:bg-clip-text transition-colors mb-1 leading-snug">
-                        {cert.title}
-                      </h4>
-
-                      {/* Issuer */}
-                      <p className="text-xs font-mono text-accent-purple mb-2">
-                        {cert.issuer}
-                      </p>
-
-                      {/* Description */}
-                      <p className="text-xs text-text-muted leading-relaxed">
-                        {cert.description}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* ======================================================== */}
+      {/* 2. ACADEMIC EDUCATION JOURNEY SECTION                    */}
+      {/* ======================================================== */}
+      <section 
+        id="education" 
+        className="w-full bg-[#0C0C0C] text-white antialiased px-4 sm:px-6 md:px-8 lg:px-10 pt-16 sm:pt-20 md:pt-24 pb-16 sm:pb-20 relative overflow-hidden border-t border-white/10"
+      >
+        <div className="absolute bottom-1/4 -left-32 w-80 h-80 rounded-full bg-[#FF3388]/10 blur-[100px] pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto flex flex-col gap-10 sm:gap-14 relative z-10">
+          
+          <div className="flex flex-col items-center text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6 }}
+            >
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141415] border border-[#00FF88]/40 text-xs font-mono font-bold text-[#00FF88] uppercase tracking-widest mb-3">
+                <FiBookOpen className="text-sm" />
+                <span>ACADEMICS // CHAPTER 06</span>
+              </div>
+
+              <h2 className="font-black uppercase text-center text-white tracking-tight hero-heading text-3xl sm:text-5xl md:text-6xl mb-3">
+                ACADEMIC <span className="bg-gradient-to-r from-[#00FF88] via-[#00F0FF] to-[#D980FA] bg-clip-text text-transparent">FOUNDATIONS.</span>
+              </h2>
+
+              <p className="text-xs sm:text-sm font-mono text-[#BBCCD7]/70 uppercase tracking-widest max-w-xl mx-auto">
+                Undergraduate degree in Computer Science Engineering alongside distinguished secondary coursework.
+              </p>
+            </motion.div>
+          </div>
+
+          <div className="space-y-6">
+            {educationData.map((edu, index) => (
+              <motion.div
+                key={edu.id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: index * 0.12 }}
+                onMouseEnter={() => soundManager.play('hover')}
+                className={`p-6 sm:p-8 rounded-3xl bg-[#141415]/90 border ${edu.borderColor} hover:bg-[#18181A] backdrop-blur-xl shadow-[0_10px_24px_rgba(0,0,0,0.85)] transition-all duration-300`}
+              >
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 mb-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border ${edu.badgeBg}`}>
+                        {edu.duration}
+                      </span>
+                      <span className="text-xs font-mono text-[#00FF88] font-bold">
+                        {edu.score}
+                      </span>
+                    </div>
+
+                    <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight hero-heading text-white">
+                      {edu.degree}
+                    </h3>
+
+                    <p className={`text-sm font-mono font-semibold mt-1 ${edu.accentColor}`}>
+                      {edu.institution} {edu.location ? `• ${edu.location}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs font-mono text-[#BBCCD7]/70">
+                    <FiMapPin className={edu.accentColor} />
+                    <span>{edu.location}</span>
+                  </div>
+                </div>
+
+                <p className="text-xs sm:text-sm text-[#BBCCD7] leading-relaxed mb-5 font-sans">
+                  {edu.description}
+                </p>
+
+                {/* Coursework Pills */}
+                {edu.coursework && (
+                  <div className="pt-4 border-t border-white/10">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#BBCCD7]/70 block mb-2 font-bold">
+                      KEY COURSEWORK & FOCUS AREAS:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {edu.coursework.map((course, idx) => (
+                        <span
+                          key={idx}
+                          className="text-[10px] font-mono px-2.5 py-1 rounded bg-white/5 border border-white/10 text-[#BBCCD7]"
+                        >
+                          {course}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* CERTIFICATE DETAIL INSPECTION MODAL                      */}
+      {/* ======================================================== */}
+      <AnimatePresence>
+        {activeCert && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              className="relative w-full max-w-lg bg-[#141415] border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-xl bg-black/60 border border-white/10 text-xl">
+                    {getCertIcon(activeCert.badge)}
+                  </div>
+                  <div>
+                    <span className="text-xs font-mono font-bold text-[#00F0FF] uppercase">
+                      {activeCert.issuer}
+                    </span>
+                    <h3 className="text-lg sm:text-xl font-bold text-white">
+                      {activeCert.title}
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  onClick={handleCloseCert}
+                  className="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-white"
+                >
+                  <FiX size={16} />
+                </button>
+              </div>
+
+              <p className="text-xs sm:text-sm text-[#BBCCD7] leading-relaxed">
+                {activeCert.description}
+              </p>
+
+              <div className="p-3 rounded-xl bg-black/50 border border-white/10 flex items-center justify-between text-xs font-mono">
+                <span className="text-[#BBCCD7]">Status:</span>
+                <span className="text-[#00FF88] font-bold flex items-center gap-1">
+                  <FiCheck /> Verified Credential
+                </span>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-white/10">
+                <button
+                  onClick={handleCloseCert}
+                  className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-mono text-xs font-bold uppercase tracking-wider"
+                >
+                  CLOSE
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+    </div>
   );
 }

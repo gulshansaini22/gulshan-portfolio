@@ -1,48 +1,63 @@
 import React from 'react';
-import { useMousePosition } from '../../hooks/useMousePosition';
 
 /**
- * BackgroundEffects Component
- * 
- * Provides subtle ambient atmospheric glows, grid texture, and an
- * ultra-lightweight cursor spotlight that feels high-end without impacting performance.
+ * BackgroundEffects
+ * Warm Charcoal Studio backdrop: velvety matte espresso-charcoal (#141311),
+ * subtle gallery tungsten & muted sage washes, faint hairline ruling,
+ * and fine analog film grain. Zero cyan/purple neon clichés.
  */
 export default function BackgroundEffects() {
-  const { x, y, isHovered } = useMousePosition();
-
   return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10 select-none" aria-hidden="true">
-      {/* 1. Subtle Background Grid Texture */}
-      <div className="absolute inset-0 grid-pattern opacity-40" />
-
-      {/* 2. Top-Left Ambient Violet Orb */}
-      <div 
-        className="ambient-glow w-[500px] h-[500px] bg-accent-purple/10 -top-32 -left-32 animate-pulse-subtle" 
+    <div
+      className="fixed inset-0 overflow-hidden pointer-events-none z-0 select-none bg-[#141311]"
+      aria-hidden="true"
+    >
+      {/* Subtle warm tungsten gallery glow (top center) */}
+      <div
+        className="absolute -top-48 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full blur-[150px] opacity-55"
+        style={{ background: 'radial-gradient(circle, rgba(224, 155, 110, 0.13) 0%, transparent 72%)' }}
       />
 
-      {/* 3. Top-Right / Center Azure Glow */}
-      <div 
-        className="ambient-glow w-[600px] h-[600px] bg-accent-blue/10 top-1/4 -right-48 animate-pulse-subtle" 
-        style={{ animationDelay: '2s' }}
+      {/* Restrained muted sage depth glow (mid left) */}
+      <div
+        className="absolute top-[38%] -left-44 w-[620px] h-[520px] rounded-full blur-[145px] opacity-45"
+        style={{ background: 'radial-gradient(circle, rgba(130, 152, 122, 0.12) 0%, transparent 72%)' }}
       />
 
-      {/* 4. Bottom-Center Deep Indigo Orb */}
-      <div 
-        className="ambient-glow w-[550px] h-[550px] bg-indigo-950/20 bottom-10 left-1/3" 
+      {/* Subtle warm terracotta ember (bottom right) */}
+      <div
+        className="absolute -bottom-44 right-[10%] w-[600px] h-[440px] rounded-full blur-[150px] opacity-35"
+        style={{ background: 'radial-gradient(circle, rgba(224, 90, 64, 0.14) 0%, transparent 75%)' }}
       />
 
-      {/* 5. Interactive Mouse-Following Spotlight (Desktop only) */}
-      {isHovered && (
-        <div
-          className="absolute inset-0 transition-opacity duration-500 hidden md:block"
-          style={{
-            background: `radial-gradient(650px circle at ${x}px ${y}px, rgba(139, 92, 246, 0.05), rgba(59, 130, 246, 0.02) 40%, transparent 80%)`,
-          }}
-        />
-      )}
+      {/* Fine subtle architectural grid faded toward edges */}
+      <div
+        className="absolute inset-0 opacity-[0.18]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(242, 236, 226, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(242, 236, 226, 0.08) 1px, transparent 1px)',
+          backgroundSize: '72px 72px',
+          maskImage: 'radial-gradient(ellipse 82% 62% at 50% 28%, #000 18%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 82% 62% at 50% 28%, #000 18%, transparent 100%)',
+        }}
+      />
 
-      {/* 6. Vignette overlay for deep focus at edges */}
-      <div className="absolute inset-0 bg-gradient-to-t from-bg-dark via-transparent to-bg-dark/40" />
+      {/* Subtle analog studio film grain */}
+      <div
+        className="absolute inset-0 opacity-[0.04] mix-blend-overlay"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='1'/%3E%3C/svg%3E")`,
+        }}
+      />
+
+      {/* Soft dark vignette for gallery focus */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 34%, transparent 38%, rgba(10, 9, 8, 0.65) 100%)',
+        }}
+      />
     </div>
   );
 }

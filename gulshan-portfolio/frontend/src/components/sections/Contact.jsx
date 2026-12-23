@@ -1,301 +1,311 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { 
-  FiMail, 
-  FiMapPin, 
-  FiLinkedin, 
-  FiGithub, 
-  FiSend, 
-  FiCopy, 
+﻿import React, { useState, useEffect } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  FiMail,
+  FiMapPin,
+  FiLinkedin,
+  FiGithub,
+  FiSend,
+  FiCopy,
   FiCheck,
-  FiMessageSquare,
-  FiExternalLink
+  FiClock,
+  FiArrowUp,
 } from 'react-icons/fi';
-import { personalInfo, socialLinks } from '../../data/portfolioData';
-import SectionHeading from '../common/SectionHeading';
-import Button from '../common/Button';
+import { personalInfo } from '../../data/portfolioData';
 
-export default function Contact() {
-  const [copiedField, setCopiedField] = useState(null);
-  const [formState, setFormState] = useState({ name: '', email: '', subject: '', message: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+export default function Contact({ onOpenResume }) {
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [timeString, setTimeString] = useState('');
+  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+  const [formSent, setFormSent] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
-  const handleCopy = (text, fieldName) => {
-    navigator.clipboard.writeText(text);
-    setCopiedField(fieldName);
-    setTimeout(() => setCopiedField(null), 2500);
+  useEffect(() => {
+    const updateTime = () => {
+      try {
+        const now = new Date();
+        const istTime = now.toLocaleTimeString('en-US', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+        });
+        setTimeString(istTime);
+      } catch {
+        setTimeString('IST');
+      }
+    };
+
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText(personalInfo.email);
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2200);
   };
 
-  const handleSubmit = (e) => {
+  const handleFormSubmit = (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    // Provide immediate clean feedback with mailto fallback option
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitted(true);
-    }, 800);
-  };
-
-  const handleOpenMailto = () => {
-    const subject = encodeURIComponent(formState.subject || "Software Engineering Inquiry");
+    const subject = encodeURIComponent(formData.subject || 'Collaboration Inquiry - Gulshan Saini');
     const body = encodeURIComponent(
-      `Hi Gulshan,\n\nName: ${formState.name}\nEmail: ${formState.email}\n\nMessage:\n${formState.message}`
+      `Hello Gulshan,\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
     );
     window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
+    setFormSent(true);
   };
 
-  const linkedinLink = socialLinks.find((s) => s.name === 'LinkedIn') || { url: 'https://linkedin.com' };
-  const githubLink = socialLinks.find((s) => s.name === 'GitHub') || { url: 'https://github.com' };
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
-    <section id="contact" className="relative py-20 md:py-28 overflow-hidden scroll-mt-20">
-      {/* Background Ambient Glow */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-accent-purple/10 rounded-full blur-[140px] -z-10 pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer
+      id="contact"
+      className="w-full bg-[#1B1917]/60 text-[#F2ECE2] px-4 sm:px-6 md:px-8 lg:px-10 pt-20 sm:pt-24 pb-12 border-t border-[#342F2A]"
+    >
+      <div className="max-w-6xl mx-auto flex flex-col gap-12">
         {/* Section Header */}
-        <SectionHeading
-          eyebrow="GET IN TOUCH"
-          title="Let's Connect & Collaborate"
-          subtitle="Whether you have an engineering opportunity, a project to discuss, or just want to connect — I'd love to hear from you."
-        />
+        <motion.div
+          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          className="flex flex-col items-start md:items-center md:text-center"
+        >
+          <span className="text-[11px] font-mono font-medium text-[#E05A40] tracking-[0.2em] uppercase mb-2">
+            Let&apos;s Connect
+          </span>
+          <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[#F2ECE2] mb-3">
+            Contact Me
+          </h2>
+          <p className="text-sm sm:text-base text-[#C2B9AC] max-w-xl">
+            I am actively open to developer internships and software roles. Whether you have an opportunity or want to connect, feel free to reach out.
+          </p>
+        </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* ========================================================================= */}
-          {/* LEFT COLUMN: Contact Channels & Location                                  */}
-          {/* ========================================================================= */}
+        {/* 2-Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Contact Info */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-5 space-y-5"
+            initial={{ opacity: 0, x: shouldReduceMotion ? 0 : -15 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className="lg:col-span-5 space-y-4"
           >
-            {/* Availability Status Card */}
-            <div className="bg-bg-surface/60 border border-emerald-500/25 backdrop-blur-md rounded-3xl p-6 shadow-glass-card">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="relative flex h-3 w-3">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-emerald opacity-75" />
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-accent-emerald" />
-                </span>
-                <span className="text-sm font-semibold text-emerald-300">
-                  Open to Opportunities
+            {/* Status card */}
+            <div className="p-5 rounded-2xl bg-[#1F1C19]/90 backdrop-blur-sm border border-[#342F2A] space-y-2 shadow-[0_6px_20px_rgba(0,0,0,0.35)]">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#E05A40] animate-pulse" />
+                <span className="text-xs font-mono font-medium text-[#E05A40]">
+                  Current Status
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                Actively seeking Associate Software Engineer positions, full-stack developer roles, and technical internships.
+              <p className="text-xs sm:text-sm text-[#DCD3C5]">
+                Computer Science student at Chandigarh University (Class of 2027). Seeking software developer internships &amp; junior roles.
               </p>
             </div>
 
-            {/* Email Card with Copy & Mailto action */}
-            <div className="bg-bg-surface/50 hover:bg-bg-surface/80 border border-white/[0.08] hover:border-accent-purple/40 backdrop-blur-md rounded-3xl p-5 sm:p-6 transition-all duration-300 shadow-glass-card group flex items-center justify-between">
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-12 h-12 rounded-2xl bg-accent-purple/10 border border-accent-purple/25 flex items-center justify-center text-accent-purple text-xl shadow-inner group-hover:scale-105 transition-transform flex-shrink-0">
+            {/* Direct Email Card */}
+            <div className="p-5 rounded-2xl bg-[#1F1C19]/90 backdrop-blur-sm border border-[#342F2A] space-y-3 shadow-[0_6px_20px_rgba(0,0,0,0.35)]">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono text-[#E05A40] flex items-center gap-1.5">
                   <FiMail />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-[11px] font-mono text-text-muted uppercase tracking-wider block">Direct Email</span>
-                  <a
-                    href={`mailto:${personalInfo.email}`}
-                    className="text-sm sm:text-base font-bold text-white hover:text-accent-purple transition-colors truncate block"
-                  >
-                    {personalInfo.email}
-                  </a>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleCopy(personalInfo.email, 'email')}
-                className="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-text-secondary hover:text-white transition-colors flex-shrink-0"
-                aria-label="Copy Email Address"
-                title="Copy Email"
-              >
-                {copiedField === 'email' ? <FiCheck className="text-accent-emerald text-base" /> : <FiCopy className="text-base" />}
-              </button>
-            </div>
-
-            {/* Location Card */}
-            <div className="bg-bg-surface/50 border border-white/[0.08] backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-glass-card flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-accent-cyan/10 border border-accent-cyan/25 flex items-center justify-center text-accent-cyan text-xl shadow-inner flex-shrink-0">
-                <FiMapPin />
-              </div>
-              <div>
-                <span className="text-[11px] font-mono text-text-muted uppercase tracking-wider block">Location</span>
-                <span className="text-sm sm:text-base font-bold text-white">
-                  {personalInfo.location}
+                  <span>Direct Email</span>
                 </span>
+                <motion.button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  whileHover={shouldReduceMotion ? {} : { scale: 1.04 }}
+                  whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
+                  className="px-2.5 py-1 rounded-md bg-[#26231F] hover:bg-[#302B26] border border-[#4A423A] text-[#F2ECE2] text-[11px] font-mono transition-colors flex items-center gap-1"
+                >
+                  {copiedEmail ? <FiCheck className="text-[#E05A40]" /> : <FiCopy />}
+                  <span>{copiedEmail ? 'Copied!' : 'Copy'}</span>
+                </motion.button>
               </div>
+
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="text-sm sm:text-base font-semibold text-[#F2ECE2] hover:text-[#E05A40] transition-colors block font-mono break-all"
+              >
+                {personalInfo.email}
+              </a>
             </div>
 
-            {/* Social Profiles Row */}
-            <div className="flex items-center gap-3 pt-2">
-              <a
-                href={linkedinLink.url}
+            {/* Social Links */}
+            <div className="grid grid-cols-2 gap-3">
+              <motion.a
+                href={personalInfo.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#0a66c2]/10 hover:bg-[#0a66c2]/20 border border-[#0a66c2]/30 text-white font-medium text-xs sm:text-sm transition-all"
+                whileHover={shouldReduceMotion ? {} : { y: -2 }}
+                className="p-4 rounded-xl bg-[#1F1C19]/90 backdrop-blur-sm border border-[#342F2A] hover:border-[#6E6256] transition-colors flex items-center gap-3 group shadow-[0_4px_14px_rgba(0,0,0,0.35)]"
               >
-                <FiLinkedin className="text-base text-[#0a66c2]" />
-                <span>LinkedIn</span>
-              </a>
+                <FiGithub className="text-lg text-[#C2B9AC] group-hover:text-[#F2ECE2] transition-colors" />
+                <div>
+                  <span className="text-xs font-semibold text-[#F2ECE2] block">GitHub</span>
+                  <span className="text-[11px] font-mono text-[#988F82]">@gulshansaini22</span>
+                </div>
+              </motion.a>
 
-              <a
-                href={githubLink.url}
+              <motion.a
+                href={personalInfo.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-white font-medium text-xs sm:text-sm transition-all"
+                whileHover={shouldReduceMotion ? {} : { y: -2 }}
+                className="p-4 rounded-xl bg-[#1F1C19]/90 backdrop-blur-sm border border-[#342F2A] hover:border-[#6E6256] transition-colors flex items-center gap-3 group shadow-[0_4px_14px_rgba(0,0,0,0.35)]"
               >
-                <FiGithub className="text-base" />
-                <span>GitHub</span>
-              </a>
+                <FiLinkedin className="text-lg text-[#C2B9AC] group-hover:text-[#E05A40] transition-colors" />
+                <div>
+                  <span className="text-xs font-semibold text-[#F2ECE2] block">LinkedIn</span>
+                  <span className="text-[11px] font-mono text-[#988F82]">Gulshan Saini</span>
+                </div>
+              </motion.a>
+            </div>
+
+            {/* Location & Time */}
+            <div className="p-4 rounded-xl bg-[#1F1C19]/90 backdrop-blur-sm border border-[#342F2A] flex items-center justify-between text-xs text-[#C2B9AC] font-mono">
+              <div className="flex items-center gap-1.5">
+                <FiMapPin className="text-[#E05A40]" />
+                <span>{personalInfo.location}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <FiClock className="text-[#E05A40]" />
+                <span>{timeString} (IST)</span>
+              </div>
             </div>
           </motion.div>
 
-          {/* ========================================================================= */}
-          {/* RIGHT COLUMN: Interactive Contact Form                                    */}
-          {/* ========================================================================= */}
+          {/* Right: Contact Form */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="lg:col-span-7 bg-bg-surface/60 border border-white/[0.08] backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-glass-card relative overflow-hidden"
+            initial={{ opacity: 0, x: shouldReduceMotion ? 0 : 15 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className="lg:col-span-7"
           >
-            <div className="flex items-center gap-2 text-xs font-mono font-medium text-accent-purple mb-2">
-              <FiMessageSquare className="text-sm" />
-              <span>SEND A MESSAGE</span>
-            </div>
+            <form
+              onSubmit={handleFormSubmit}
+              className="p-6 sm:p-7 rounded-2xl bg-[#1F1C19]/90 backdrop-blur-sm border border-[#342F2A] space-y-4 shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
+            >
+              <h3 className="font-display text-lg font-semibold text-[#F2ECE2] tracking-tight mb-2">
+                Send a Message
+              </h3>
 
-            <h3 className="text-xl sm:text-2xl font-bold font-display text-white mb-6">
-              Drop a quick note
-            </h3>
-
-            {submitted ? (
-              <div className="p-8 rounded-2xl bg-accent-emerald/[0.08] border border-accent-emerald/30 text-center space-y-4 my-6">
-                <div className="w-12 h-12 rounded-full bg-accent-emerald/20 flex items-center justify-center text-accent-emerald text-2xl mx-auto">
-                  <FiCheck />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <h4 className="text-lg font-bold text-white">Thank you for reaching out!</h4>
-                  <p className="text-xs sm:text-sm text-text-secondary max-w-md mx-auto">
-                    You can also open this message directly in your email client to send to <span className="text-accent-cyan font-mono">{personalInfo.email}</span>.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  <Button
-                    type="button"
-                    onClick={handleOpenMailto}
-                    variant="primary"
-                    size="sm"
-                    icon={<FiExternalLink className="text-xs" />}
-                    iconPosition="right"
-                  >
-                    Open in Email App
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={() => setSubmitted(false)}
-                    variant="ghost"
-                    size="sm"
-                  >
-                    Send Another
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Name Input */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono font-medium text-text-secondary block">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Alex Smith"
-                      value={formState.name}
-                      onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-white/[0.03] border border-white/10 focus:border-accent-purple focus:ring-1 focus:ring-accent-purple text-text-primary text-sm placeholder:text-text-muted outline-none transition-colors"
-                    />
-                  </div>
-
-                  {/* Email Input */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono font-medium text-text-secondary block">
-                      Your Email
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="alex@company.com"
-                      value={formState.email}
-                      onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-white/[0.03] border border-white/10 focus:border-accent-purple focus:ring-1 focus:ring-accent-purple text-text-primary text-sm placeholder:text-text-muted outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-
-                {/* Subject */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-mono font-medium text-text-secondary block">
-                    Subject
+                  <label htmlFor="contact-name" className="text-xs font-mono text-[#C2B9AC]">
+                    Your Name
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     required
-                    placeholder="Associate Software Engineer role / Project collaboration"
-                    value={formState.subject}
-                    onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-white/[0.03] border border-white/10 focus:border-accent-purple focus:ring-1 focus:ring-accent-purple text-text-primary text-sm placeholder:text-text-muted outline-none transition-colors"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="Recruiter or Engineering Lead"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141311] border border-[#342F2A] text-[#F2ECE2] placeholder-[#756C60] text-xs focus:outline-none focus:border-[#E05A40] transition-colors"
                   />
                 </div>
 
-                {/* Message */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-mono font-medium text-text-secondary block">
-                    Message
+                <div className="space-y-1">
+                  <label htmlFor="contact-email" className="text-xs font-mono text-[#C2B9AC]">
+                    Your Email
                   </label>
-                  <textarea
-                    rows={4}
+                  <input
+                    id="contact-email"
+                    type="email"
                     required
-                    placeholder="Hi Gulshan, I came across your portfolio and would like to connect regarding..."
-                    value={formState.message}
-                    onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-white/[0.03] border border-white/10 focus:border-accent-purple focus:ring-1 focus:ring-accent-purple text-text-primary text-sm placeholder:text-text-muted outline-none transition-colors resize-none"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="recruiter@company.com"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141311] border border-[#342F2A] text-[#F2ECE2] placeholder-[#756C60] text-xs focus:outline-none focus:border-[#E05A40] transition-colors"
                   />
                 </div>
+              </div>
 
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  icon={<FiSend className="text-sm" />}
-                  iconPosition="right"
-                  className="w-full mt-2"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? "Sending..." : "Submit Message"}
-                </Button>
-              </form>
-            )}
+              <div className="space-y-1">
+                <label htmlFor="contact-subject" className="text-xs font-mono text-[#C2B9AC]">
+                  Subject
+                </label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  required
+                  value={formData.subject}
+                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                  placeholder="Software Engineering Internship / Role Discussion"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#141311] border border-[#342F2A] text-[#F2ECE2] placeholder-[#756C60] text-xs focus:outline-none focus:border-[#E05A40] transition-colors"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="contact-message" className="text-xs font-mono text-[#C2B9AC]">
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  required
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  placeholder="Hi Gulshan, I came across your portfolio and would like to talk about..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#141311] border border-[#342F2A] text-[#F2ECE2] placeholder-[#756C60] text-xs focus:outline-none focus:border-[#E05A40] transition-colors resize-none"
+                />
+              </div>
+
+              <motion.button
+                type="submit"
+                whileHover={shouldReduceMotion ? {} : { scale: 1.01 }}
+                whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#E05A40] hover:bg-[#CB4D35] text-[#FFFBF7] font-semibold text-xs uppercase tracking-wider transition-colors shadow-[0_6px_18px_rgba(217,75,52,0.22)]"
+              >
+                <FiSend size={13} />
+                <span>Open Mail Client</span>
+              </motion.button>
+
+              {formSent && (
+                <p className="text-xs text-[#E05A40] text-center font-mono">
+                  Your mail client has been opened with your pre-filled message.
+                </p>
+              )}
+            </form>
           </motion.div>
         </div>
 
-        {/* Footer */}
-        <div className="mt-20 pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-text-muted">
-          <span>
-            © {new Date().getFullYear()} {personalInfo.name}. All rights reserved.
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span>Built with React, Tailwind CSS & Framer Motion</span>
-          </span>
+        {/* Footer Bottom Bar */}
+        <div className="pt-8 border-t border-[#342F2A] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#988F82]">
+          <div>
+            © {new Date().getFullYear()} Gulshan Saini · Built with React &amp; Tailwind CSS
+          </div>
+
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className="text-[#C2B9AC] hover:text-[#F2ECE2] transition-colors"
+            >
+              Resume
+            </button>
+            <span>•</span>
+            <motion.button
+              type="button"
+              onClick={scrollToTop}
+              whileHover={shouldReduceMotion ? {} : { y: -1 }}
+              whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
+              className="flex items-center gap-1 text-[#C2B9AC] hover:text-[#E05A40] transition-colors"
+            >
+              <span>Back to Top</span>
+              <FiArrowUp size={13} />
+            </motion.button>
+          </div>
         </div>
       </div>
-    </section>
+    </footer>
   );
 }

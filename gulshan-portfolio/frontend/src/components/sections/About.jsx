@@ -1,154 +1,193 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { 
-  FiUser, 
-  FiCode, 
-  FiLayers, 
-  FiZap, 
-  FiCoffee
+﻿import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  FiBookOpen,
+  FiAward,
+  FiCheckCircle,
+  FiFileText,
 } from 'react-icons/fi';
-import { aboutData } from '../../data/portfolioData';
-import SectionHeading from '../common/SectionHeading';
+import {
+  personalInfo,
+  educationList,
+  certificationsList,
+} from '../../data/portfolioData';
 
-/**
- * Immersive About Section with Storytelling and Engineering Principles
- */
-export default function About() {
-  const cardVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: (custom) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5,
-        delay: custom * 0.08,
-        ease: [0.16, 1, 0.3, 1],
-      },
-    }),
-  };
-
-  const getPrincipleIcon = (iconName) => {
-    switch (iconName) {
-      case 'FiCode': return <FiCode className="text-accent-cyan" />;
-      case 'FiLayers': return <FiLayers className="text-accent-purple" />;
-      case 'FiZap': return <FiZap className="text-emerald-400" />;
-      default: return <FiCode className="text-accent-purple" />;
-    }
-  };
+export default function About({ onOpenResume }) {
+  const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section id="about" className="relative py-20 md:py-28 overflow-hidden scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* 1. Section Header */}
-        <SectionHeading
-          eyebrow={aboutData.eyebrow}
-          title={aboutData.heading}
-          subtitle={aboutData.description}
-        />
+    <section
+      id="about"
+      className="w-full text-[#F2ECE2] px-4 sm:px-6 md:px-8 lg:px-10 py-20 sm:py-24 border-t border-[#342F2A]"
+    >
+      <div className="max-w-6xl mx-auto flex flex-col gap-12">
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          className="flex flex-col items-start md:items-center md:text-center"
+        >
+          <span className="text-[11px] font-mono font-medium text-[#E05A40] tracking-[0.2em] uppercase mb-2">
+            Background &amp; Credentials
+          </span>
+          <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[#F2ECE2] mb-3">
+            About &amp; Education
+          </h2>
+          <p className="text-sm sm:text-base text-[#C2B9AC] max-w-xl">
+            My academic foundation at Chandigarh University, software development focus, and verified technical training.
+          </p>
+        </motion.div>
 
-        {/* 2. Top Storytelling & Narrative Block */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-12">
-          {/* Main Narrative (7 Cols) */}
+        {/* 2-Column Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* LEFT: Bio */}
           <motion.div
-            custom={0}
-            variants={cardVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            className="lg:col-span-7 bg-bg-surface/40 hover:bg-bg-surface/65 border border-white/[0.08] backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-glass-card space-y-4"
+            initial={{ opacity: 0, x: shouldReduceMotion ? 0 : -15 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className="lg:col-span-5 space-y-6"
           >
-            <div className="flex items-center gap-2 text-xs font-mono font-medium text-accent-purple mb-2">
-              <FiUser className="text-sm" />
-              <span>ENGINEERING JOURNEY</span>
-            </div>
+            <div className="p-6 sm:p-7 rounded-2xl bg-[#1F1C19]/90 backdrop-blur-sm border border-[#342F2A] space-y-4 shadow-[0_8px_28px_rgba(0,0,0,0.45)]">
+              <h3 className="font-display text-xl font-semibold text-[#F2ECE2] tracking-tight">
+                Engineering Student &amp; Developer
+              </h3>
 
-            <h3 className="text-xl sm:text-2xl font-bold font-display text-white leading-snug">
-              Computer Science student, problem solver, and builder.
-            </h3>
-
-            {aboutData.narrative.map((paragraph, idx) => (
-              <p key={idx} className="text-sm sm:text-base text-text-secondary leading-relaxed">
-                {paragraph}
+              <p className="text-sm text-[#DCD3C5] leading-relaxed font-sans">
+                {personalInfo.aboutText}
               </p>
-            ))}
 
-            <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between flex-wrap gap-2 text-xs font-mono text-text-muted">
-              <span>Chandigarh University (2023 – 2027)</span>
-              <span className="text-accent-purple">Sirsa, Haryana, India</span>
+              <p className="text-sm text-[#DCD3C5] leading-relaxed font-sans">
+                Outside of curriculum coursework, I dedicate time to building personal web projects, practicing algorithmic problems on platforms, and experimenting with automation scripts.
+              </p>
+
+              {/* Summary Stats Table */}
+              <div className="pt-4 border-t border-[#2F2A25] space-y-2.5 text-xs font-mono">
+                <div className="flex justify-between py-1 border-b border-[#1B1917]">
+                  <span className="text-[#988F82]">University</span>
+                  <span className="text-[#F2ECE2] font-medium">{personalInfo.institution}</span>
+                </div>
+                <div className="flex justify-between py-1 border-b border-[#1B1917]">
+                  <span className="text-[#988F82]">Degree</span>
+                  <span className="text-[#F2ECE2] font-medium">B.E. Computer Science</span>
+                </div>
+                <div className="flex justify-between py-1 border-b border-[#1B1917]">
+                  <span className="text-[#988F82]">Duration</span>
+                  <span className="text-[#F2ECE2] font-medium">{personalInfo.batch}</span>
+                </div>
+                <div className="flex justify-between py-1 border-b border-[#1B1917]">
+                  <span className="text-[#988F82]">CGPA</span>
+                  <span className="text-[#E05A40] font-semibold">{personalInfo.cgpa}</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span className="text-[#988F82]">Location</span>
+                  <span className="text-[#F2ECE2] font-medium">{personalInfo.location}</span>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <motion.button
+                  type="button"
+                  onClick={onOpenResume}
+                  whileHover={shouldReduceMotion ? {} : { scale: 1.02 }}
+                  whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#26231F] hover:bg-[#302B26] border border-[#4A423A] text-[#F2ECE2] text-xs font-mono font-medium transition-colors"
+                >
+                  <FiFileText className="text-[#E05A40]" />
+                  <span>View Full In-Browser Resume</span>
+                </motion.button>
+              </div>
             </div>
           </motion.div>
 
-          {/* Quick Metrics & Stats Column (5 Cols) */}
+          {/* RIGHT: Education & Certifications */}
           <motion.div
-            custom={1}
-            variants={cardVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            className="lg:col-span-5 grid grid-cols-2 gap-4"
+            initial={{ opacity: 0, x: shouldReduceMotion ? 0 : 15 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className="lg:col-span-7 space-y-8"
           >
-            {aboutData.stats.map((stat, idx) => (
-              <div
-                key={idx}
-                className="bg-bg-surface/40 border border-white/[0.08] backdrop-blur-md rounded-2xl p-5 shadow-glass-card flex flex-col justify-between"
-              >
-                <span className="text-xs font-mono text-text-muted uppercase tracking-wider block mb-2">
-                  {stat.label}
-                </span>
-                <span className="text-2xl sm:text-3xl font-extrabold font-display text-white block mb-1">
-                  {stat.value}
-                </span>
-                <span className="text-xs font-mono text-accent-cyan">
-                  {stat.caption}
-                </span>
+            {/* Academic Education */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-xs font-mono font-medium text-[#E05A40] uppercase tracking-wider">
+                <FiBookOpen />
+                <span>Academic Education</span>
               </div>
-            ))}
 
-            {/* Strengths Card (spans 2 cols) */}
-            <div className="col-span-2 bg-bg-surface/40 border border-white/[0.08] backdrop-blur-md rounded-2xl p-5 shadow-glass-card">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-mono text-text-muted uppercase tracking-wider">
-                  Interpersonal Strengths
-                </span>
-                <FiCoffee className="text-accent-purple text-sm" />
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {aboutData.interpersonalSkills.map((skill, i) => (
-                  <span
-                    key={i}
-                    className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.06] text-text-secondary"
+              <div className="space-y-4">
+                {educationList.map((edu) => (
+                  <motion.div
+                    key={edu.id}
+                    whileHover={shouldReduceMotion ? {} : { y: -2 }}
+                    transition={{ duration: 0.2 }}
+                    className="p-5 rounded-2xl bg-[#1F1C19]/90 backdrop-blur-sm border border-[#342F2A] hover:border-[#6E6256] transition-colors space-y-2 shadow-[0_6px_20px_rgba(0,0,0,0.35)]"
                   >
-                    {skill}
-                  </span>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                      <h4 className="text-sm sm:text-base font-bold text-[#F2ECE2]">
+                        {edu.degree}
+                      </h4>
+                      <span className="text-xs font-mono text-[#E05A40] shrink-0">
+                        {edu.duration}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#C2B9AC]">
+                      <span className="font-medium text-[#DCD3C5]">{edu.institution}</span>
+                      <span>•</span>
+                      <span className="font-mono text-[#E05A40] font-medium">{edu.score}</span>
+                    </div>
+
+                    <p className="text-xs text-[#C2B9AC] leading-relaxed pt-1">
+                      {edu.description}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            {/* Technical Training & Certifications */}
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center gap-2 text-xs font-mono font-medium text-[#E05A40] uppercase tracking-wider">
+                <FiAward />
+                <span>Technical Training &amp; Certifications</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {certificationsList.map((cert) => (
+                  <motion.div
+                    key={cert.id}
+                    whileHover={shouldReduceMotion ? {} : { y: -2 }}
+                    transition={{ duration: 0.2 }}
+                    className="p-4 rounded-xl bg-[#1F1C19]/90 backdrop-blur-sm border border-[#342F2A] hover:border-[#6E6256] transition-colors flex flex-col justify-between shadow-[0_4px_16px_rgba(0,0,0,0.35)]"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <span className="text-[11px] font-mono text-[#E05A40]">
+                          {cert.period}
+                        </span>
+                        <FiCheckCircle className="text-[#E05A40] text-xs shrink-0" />
+                      </div>
+
+                      <h5 className="text-xs sm:text-sm font-semibold text-[#F2ECE2] mb-1">
+                        {cert.title}
+                      </h5>
+
+                      <p className="text-[11px] font-mono text-[#988F82] mb-2">
+                        {cert.issuer}
+                      </p>
+
+                      <p className="text-xs text-[#C2B9AC] leading-relaxed">
+                        {cert.description}
+                      </p>
+                    </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
           </motion.div>
-        </div>
-
-        {/* 3. Core Principles Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          {aboutData.principles.map((principle, idx) => (
-            <motion.div
-              key={idx}
-              custom={idx + 2}
-              variants={cardVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-50px" }}
-              className="bg-bg-surface/40 hover:bg-bg-surface/65 border border-white/[0.08] hover:border-accent-purple/30 backdrop-blur-md rounded-2xl p-6 shadow-glass-card transition-all duration-300"
-            >
-              <div className="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-lg mb-4 shadow-inner">
-                {getPrincipleIcon(principle.icon)}
-              </div>
-              <h4 className="text-base font-bold font-display text-white mb-2">
-                {principle.title}
-              </h4>
-              <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                {principle.desc}
-              </p>
-            </motion.div>
-          ))}
         </div>
       </div>
     </section>

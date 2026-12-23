@@ -1,273 +1,189 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  FiDatabase, 
-  FiServer, 
-  FiGithub, 
-  FiCode, 
-  FiLayers,
-  FiTerminal,
-  FiX, 
-  FiInfo,
-} from 'react-icons/fi';
-import { 
-  FaReact, 
-  FaJava, 
-  FaPython, 
-  FaNodeJs, 
-  FaGitAlt, 
+import React, { useState, Suspense } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  FaJava,
+  FaPython,
+  FaReact,
+  FaGitAlt,
+  FaGithub,
+  FaCss3Alt,
 } from 'react-icons/fa';
-import { 
-  SiC, 
-  SiCplusplus, 
-  SiJavascript, 
-  SiHtml5, 
-  SiCss, 
-  SiTailwindcss, 
-  SiVite, 
-  SiSpringboot, 
-  SiFirebase, 
+import {
+  SiC,
+  SiCplusplus,
+  SiJavascript,
+  SiHtml5,
+  SiTailwindcss,
   SiMysql,
 } from 'react-icons/si';
 import { VscCode } from 'react-icons/vsc';
-import { skillsSectionData } from '../../data/portfolioData';
-import SectionHeading from '../common/SectionHeading';
+import { TbBinaryTree } from 'react-icons/tb';
+import { FiLayers, FiDatabase } from 'react-icons/fi';
+import { skillsData } from '../../data/portfolioData';
 
-/**
- * Helper to map icon names to React Icon components
- */
-function getSkillIcon(iconName, className = "text-xl") {
-  switch (iconName) {
-    case 'FaJava': return <FaJava className={className} />;
-    case 'FaPython': return <FaPython className={className} />;
-    case 'SiC': return <SiC className={className} />;
-    case 'SiCplusplus': return <SiCplusplus className={className} />;
-    case 'SiJavascript': return <SiJavascript className={className} />;
-    case 'FaReact': return <FaReact className={className} />;
-    case 'SiHtml5': return <SiHtml5 className={className} />;
-    case 'SiCss':
-    case 'SiCss3': return <SiCss className={className} />;
-    case 'SiTailwindcss': return <SiTailwindcss className={className} />;
-    case 'SiVite': return <SiVite className={className} />;
-    case 'FaNodeJs': return <FaNodeJs className={className} />;
-    case 'SiSpringboot': return <SiSpringboot className={className} />;
-    case 'SiMysql': return <SiMysql className={className} />;
-    case 'FiDatabase': return <FiDatabase className={className} />;
-    case 'FiServer': return <FiServer className={className} />;
-    case 'FiLayers': return <FiLayers className={className} />;
-    case 'FiTerminal': return <FiTerminal className={className} />;
-    case 'FaGitAlt': return <FaGitAlt className={className} />;
-    case 'FiGithub': return <FiGithub className={className} />;
-    case 'VscCode':
-    case 'SiVisualstudiocode': return <VscCode className={className} />;
-    case 'SiFirebase': return <SiFirebase className={className} />;
-    default: return <FiCode className={className} />;
-  }
-}
+const TechStack3D = React.lazy(() => import('../3d/TechStack3D'));
 
-/**
- * Skills Section Component with Interactive Constellation & Filter Matrix
- */
 export default function Skills() {
-  const [activeCategory, setActiveCategory] = useState('all');
-  const [selectedSkill, setSelectedSkill] = useState(null);
+  const shouldReduceMotion = useReducedMotion();
+  const [activeTooltip, setActiveTooltip] = useState(null);
 
-  const filteredSkills = activeCategory === 'all'
-    ? skillsSectionData.skills
-    : skillsSectionData.skills.filter((skill) => skill.category === activeCategory);
+  const getSkillIcon = (id) => {
+    const iconClass = 'text-2xl sm:text-3xl transition-transform duration-200';
+    switch (id) {
+      case 'java': return <FaJava className={`${iconClass} text-[#c97014]`} />;
+      case 'python': return <FaPython className={`${iconClass} text-[#306998]`} />;
+      case 'cpp': return <SiCplusplus className={`${iconClass} text-[#00599c]`} />;
+      case 'c': return <SiC className={`${iconClass} text-[#5c6c7c]`} />;
+      case 'javascript': return <SiJavascript className={`${iconClass} text-[#c9a408]`} />;
+
+      case 'react': return <FaReact className={`${iconClass} text-[#2b89a8]`} />;
+      case 'tailwind': return <SiTailwindcss className={`${iconClass} text-[#0e8ea8]`} />;
+      case 'html5': return <SiHtml5 className={`${iconClass} text-[#d34720]`} />;
+      case 'css3': return <FaCss3Alt className={`${iconClass} text-[#1572b6]`} />;
+
+      case 'mysql': return <SiMysql className={`${iconClass} text-[#00758f]`} />;
+      case 'git': return <FaGitAlt className={`${iconClass} text-[#d94629]`} />;
+      case 'github': return <FaGithub className={`${iconClass} text-[#F2ECE2]`} />;
+      case 'vscode': return <VscCode className={`${iconClass} text-[#007acc]`} />;
+      case 'dsa': return <TbBinaryTree className={`${iconClass} text-[#3d7a5c]`} />;
+      case 'oop': return <FiLayers className={`${iconClass} text-[#6b5342]`} />;
+      case 'dbms': return <FiDatabase className={`${iconClass} text-[#E05A40]`} />;
+
+      default: return <FiLayers className={`${iconClass} text-[#E05A40]`} />;
+    }
+  };
+
+  // Top 12 core technologies rendered as tactile matte-ceramic 3D polyhedrons
+  const core3DSkills = [
+    ...skillsData.programming,
+    ...skillsData.web,
+    ...skillsData.toolsAndFundamentals.filter((s) => ['mysql', 'git', 'github'].includes(s.id)),
+  ];
+
+  // Remaining fundamentals & IDE displayed cleanly underneath
+  const fundamentalsSkills = skillsData.toolsAndFundamentals.filter((s) =>
+    ['vscode', 'dsa', 'oop', 'dbms'].includes(s.id)
+  );
+
+  // Clean fallback / mobile icon grid
+  const FallbackGrid = (
+    <div className="p-5 sm:p-6 rounded-2xl bg-[#1F1C19]/90 border border-[#342F2A]">
+      <div
+        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
+        role="list"
+        aria-label="Core Technologies"
+      >
+        {core3DSkills.map((skill) => (
+          <div
+            key={skill.id}
+            role="listitem"
+            className="flex flex-col items-center justify-center p-3.5 rounded-xl bg-[#141311] border border-[#342F2A]"
+          >
+            <div className="mb-2">{getSkillIcon(skill.id)}</div>
+            <span className="text-xs font-semibold text-[#F2ECE2] text-center">{skill.name}</span>
+            <span className="text-[10px] font-mono text-[#988F82] text-center mt-0.5">
+              {skill.note.split(',')[0]}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
-    <section id="skills" className="relative py-20 md:py-28 overflow-hidden scroll-mt-20">
-      {/* 1. Subtle Decorative Background Constellation Lines */}
-      <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden opacity-25" aria-hidden="true">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="constellation-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <circle cx="20%" cy="30%" r="200" fill="url(#constellation-glow)" />
-          <circle cx="80%" cy="65%" r="250" fill="url(#constellation-glow)" />
-          {/* Subtle network lines */}
-          <line x1="15%" y1="20%" x2="35%" y2="40%" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="4 4" />
-          <line x1="35%" y1="40%" x2="65%" y2="35%" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="4 4" />
-          <line x1="65%" y1="35%" x2="85%" y2="60%" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="4 4" />
-        </svg>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* 2. SECTION HEADER */}
-        <SectionHeading
-          eyebrow={skillsSectionData.eyebrow}
-          title={skillsSectionData.heading}
-          subtitle={skillsSectionData.description}
-        />
-
-        {/* 3. CATEGORY FILTER TABS */}
-        <div className="flex items-center justify-start sm:justify-center mb-10 overflow-x-auto no-scrollbar pb-2 pt-1 px-1">
-          <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-bg-surface/60 border border-white/[0.08] backdrop-blur-md shadow-inner">
-            {skillsSectionData.categories.map((cat) => {
-              const isActive = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveCategory(cat.id);
-                    setSelectedSkill(null); // reset detail popup when filtering
-                  }}
-                  className={`relative px-4 py-2 text-xs sm:text-sm font-medium rounded-xl transition-all duration-200 whitespace-nowrap focus:outline-none select-none cursor-pointer ${
-                    isActive
-                      ? 'text-white font-semibold'
-                      : 'text-text-secondary hover:text-text-primary hover:bg-white/[0.04]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeSkillCategory"
-                      className="absolute inset-0 bg-gradient-to-r from-accent-purple/40 to-accent-blue/40 border border-accent-purple/50 rounded-xl -z-10 shadow-sm"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 4. SKILLS INTERACTIVE MATRIX GRID */}
+    <section
+      id="skills"
+      className="w-full bg-[#1B1917]/55 text-[#F2ECE2] px-4 sm:px-6 md:px-8 lg:px-10 py-20 sm:py-24 border-t border-[#342F2A]"
+    >
+      <div className="max-w-6xl mx-auto flex flex-col gap-10">
+        {/* Section Header */}
         <motion.div
-          layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"
+          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          className="flex flex-col items-start md:items-center md:text-center"
         >
-          <AnimatePresence mode="popLayout">
-            {filteredSkills.map((skill, index) => {
-              const isSelected = selectedSkill?.id === skill.id;
-
-              return (
-                <motion.div
-                  layout
-                  key={skill.id}
-                  initial={{ opacity: 0, scale: 0.92, y: 15 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.92, y: 15 }}
-                  transition={{ duration: 0.35, delay: index * 0.02 }}
-                  whileHover={{ y: -5 }}
-                  onClick={() => setSelectedSkill(isSelected ? null : skill)}
-                  className={`group relative bg-bg-surface/50 hover:bg-bg-surface/80 border backdrop-blur-md rounded-2xl p-5 cursor-pointer transition-all duration-300 shadow-glass-card flex flex-col justify-between overflow-hidden ${
-                    isSelected 
-                      ? 'border-accent-purple shadow-glow-purple/30 bg-bg-surface/90 ring-1 ring-accent-purple/50' 
-                      : 'border-white/[0.08] hover:border-white/20'
-                  }`}
-                >
-                  {/* Subtle top-right ambient hover glow */}
-                  <div 
-                    className="absolute -top-12 -right-12 w-28 h-28 rounded-full blur-2xl opacity-0 group-hover:opacity-30 transition-opacity duration-500 pointer-events-none"
-                    style={{ backgroundColor: skill.accentColor }}
-                  />
-
-                  {/* Top Card Row: Icon & Category Tag */}
-                  <div>
-                    <div className="flex items-start justify-between gap-3 mb-4">
-                      {/* Technology Icon Frame */}
-                      <div 
-                        className="w-11 h-11 rounded-xl flex items-center justify-center border border-white/10 transition-transform duration-300 group-hover:scale-110 shadow-sm"
-                        style={{
-                          backgroundColor: `${skill.accentColor}18`, // 10% opacity hex
-                          color: skill.accentColor,
-                        }}
-                      >
-                        {getSkillIcon(skill.iconName, "text-xl")}
-                      </div>
-
-                      {/* Category Label Pill */}
-                      <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.06] text-text-muted group-hover:text-text-secondary transition-colors">
-                        {skill.categoryLabel}
-                      </span>
-                    </div>
-
-                    {/* Skill Name */}
-                    <h3 className="text-base font-bold font-display text-white group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-accent-purple group-hover:bg-clip-text transition-colors mb-2">
-                      {skill.name}
-                    </h3>
-
-                    {/* One-Line Purpose */}
-                    <p className="text-xs text-text-secondary leading-relaxed line-clamp-2 mb-3">
-                      {skill.purpose}
-                    </p>
-                  </div>
-
-                  {/* Bottom Interactive Trigger Note */}
-                  <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono text-text-muted">
-                    <span className="flex items-center gap-1 text-text-secondary group-hover:text-accent-purple transition-colors">
-                      <FiInfo className="text-xs" />
-                      <span>{isSelected ? "Active details" : "Click for overview"}</span>
-                    </span>
-                    <span 
-                      className="w-2 h-2 rounded-full transition-transform duration-300 group-hover:scale-125"
-                      style={{ backgroundColor: skill.accentColor }}
-                    />
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+          <span className="text-[11px] font-mono font-medium text-[#E05A40] tracking-[0.2em] uppercase mb-2">
+            My Toolkit
+          </span>
+          <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[#F2ECE2]">
+            Tech Stack.
+          </h2>
         </motion.div>
 
-        {/* 5. INTERACTIVE DETAIL DRAWER / POPOVER (Appears when a skill is clicked) */}
-        <AnimatePresence>
-          {selectedSkill && (
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 15 }}
-              transition={{ duration: 0.25 }}
-              className="mt-8 p-5 sm:p-6 rounded-2xl bg-bg-surface/90 border border-accent-purple/40 backdrop-blur-xl shadow-glow-purple/20 relative"
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedSkill(null)}
-                className="absolute top-4 right-4 p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-text-secondary hover:text-white transition-colors"
-                aria-label="Close skill details"
+        {/* Desktop & Tablet: Single Shared 3D Ceramic Tech Stack */}
+        <div className="hidden md:block">
+          <Suspense fallback={FallbackGrid}>
+            <TechStack3D skills={core3DSkills} fallback={FallbackGrid} />
+          </Suspense>
+        </div>
+
+        {/* Mobile: Fast Clean Grid */}
+        <div className="md:hidden">{FallbackGrid}</div>
+
+        {/* CS Fundamentals & Primary Environment Row */}
+        <motion.div
+          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="p-6 rounded-2xl bg-[#1F1C19]/90 backdrop-blur-sm border border-[#342F2A] shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-[#2F2A25]">
+            <div>
+              <h3 className="text-base font-bold text-[#F2ECE2] tracking-tight">
+                Core CS Fundamentals &amp; Environment
+              </h3>
+              <p className="text-xs text-[#C2B9AC] mt-0.5">
+                Foundations practiced daily alongside hands-on development
+              </p>
+            </div>
+            <span className="text-[11px] font-mono text-[#E05A40] px-2.5 py-0.5 rounded-full bg-[#2F201C] border border-[#6E392E] self-start sm:self-auto">
+              4 essentials
+            </span>
+          </div>
+
+          <div
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
+            role="list"
+            aria-label="Core CS Fundamentals and Environment"
+          >
+            {fundamentalsSkills.map((skill) => (
+              <motion.div
+                key={skill.id}
+                role="listitem"
+                tabIndex={0}
+                onMouseEnter={() => setActiveTooltip(skill.id)}
+                onMouseLeave={() => setActiveTooltip(null)}
+                onFocus={() => setActiveTooltip(skill.id)}
+                onBlur={() => setActiveTooltip(null)}
+                whileHover={shouldReduceMotion ? {} : { y: -2 }}
+                className="relative flex items-center gap-3.5 p-3.5 rounded-xl bg-[#141311] border border-[#342F2A] hover:border-[#6E6256] transition-colors"
               >
-                <FiX className="text-sm" />
-              </button>
-
-              <div className="flex items-start gap-4">
-                <div 
-                  className="w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center border border-white/10 shadow-sm"
-                  style={{
-                    backgroundColor: `${selectedSkill.accentColor}25`,
-                    color: selectedSkill.accentColor,
-                  }}
-                >
-                  {getSkillIcon(selectedSkill.iconName, "text-2xl")}
+                <div className="shrink-0 p-1.5 rounded-lg bg-[#1F1C19] border border-[#342F2A]">
+                  {getSkillIcon(skill.id)}
                 </div>
-
-                <div className="space-y-1 pr-6">
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-lg font-bold font-display text-white">
-                      {selectedSkill.name}
-                    </h4>
-                    <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-white/[0.05] text-accent-purple border border-accent-purple/20">
-                      {selectedSkill.categoryLabel}
-                    </span>
+                <div className="min-w-0">
+                  <span className="text-xs font-semibold text-[#F2ECE2] block truncate">
+                    {skill.name}
+                  </span>
+                  <span className="text-[10px] font-mono text-[#988F82] block truncate mt-0.5">
+                    {skill.note}
+                  </span>
+                </div>
+                {activeTooltip === skill.id && (
+                  <div
+                    role="tooltip"
+                    className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1 rounded-md bg-[#2A2520] border border-[#3E3730] text-[10px] font-mono text-[#F2ECE2] shadow-md whitespace-nowrap hidden sm:block"
+                  >
+                    {skill.note}
                   </div>
-
-                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                    {selectedSkill.purpose}
-                  </p>
-
-                  <p className="text-[11px] font-mono text-text-muted pt-1">
-                    Applied across coursework at Chandigarh University, full-stack projects, and continuous problem-solving.
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                )}
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
       </div>
     </section>
   );

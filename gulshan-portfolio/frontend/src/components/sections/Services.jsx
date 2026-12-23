@@ -1,92 +1,94 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { 
-  FiLayout, 
-  FiTerminal, 
-  FiCpu, 
-  FiCheckCircle,
-  FiCode
-} from 'react-icons/fi';
-import { whatIBuildData } from '../../data/portfolioData';
-import SectionHeading from '../common/SectionHeading';
+import { FiCalendar } from 'react-icons/fi';
+import { experiencesData } from '../../data/portfolioData';
+import { soundManager } from '../../utils/soundEffects';
 
 export default function Services() {
-  const getServiceIcon = (id) => {
-    switch (id) {
-      case 'web-apps':
-        return <FiLayout className="text-accent-cyan" />;
-      case 'python-automation':
-        return <FiTerminal className="text-accent-purple" />;
-      case 'ml-research':
-        return <FiCpu className="text-emerald-400" />;
-      case 'dsa-core':
-        return <FiCode className="text-accent-blue" />;
-      default:
-        return <FiCode className="text-accent-purple" />;
-    }
-  };
-
   return (
-    <section id="services" className="relative py-20 md:py-28 overflow-hidden scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section 
+      id="experience" 
+      className="w-full bg-[#0C0C0C] text-white antialiased px-4 sm:px-6 md:px-8 lg:px-10 pt-16 sm:pt-20 md:pt-24 pb-16 sm:pb-20 relative overflow-hidden border-t border-white/10 select-none"
+    >
+      {/* Ambient background glow */}
+      <div className="absolute top-1/3 -right-32 w-80 h-80 rounded-full bg-[#00FF88]/10 blur-[100px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto flex flex-col gap-10 sm:gap-14 relative z-10">
+        
         {/* Section Header */}
-        <SectionHeading
-          eyebrow="ENGINEERING DOMAINS"
-          title="What I Build & Solve"
-          subtitle="A breakdown of my core software engineering focus areas, development workflows, and technical problem-solving capabilities."
-        />
+        <div className="flex flex-col items-center text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6 }}
+          >
+            <span className="text-xs font-mono font-bold text-[#00FF88] uppercase tracking-widest block mb-2">
+              02 // TRACK RECORD
+            </span>
+            <h2 className="font-black uppercase text-center text-white tracking-tight hero-heading text-3xl sm:text-4xl md:text-5xl mb-3">
+              EXPERIENCES & TECHNICAL TRAINING
+            </h2>
+            <p className="text-sm sm:text-base text-[#BBCCD7] max-w-2xl mx-auto">
+              Hands-on software development training, intensive algorithmic problem solving, and research modeling contributions.
+            </p>
+          </motion.div>
+        </div>
 
-        {/* 4-Box Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {whatIBuildData.map((item, index) => (
+        {/* Experience Cards Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+          {experiencesData.map((exp, index) => (
             <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 20 }}
+              key={exp.id}
+              initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              whileHover={{ y: -4 }}
-              className="group bg-bg-surface/40 hover:bg-bg-surface/75 border border-white/[0.08] hover:border-accent-purple/35 backdrop-blur-md rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-glass-card transition-all duration-300 relative overflow-hidden"
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: index * 0.12 }}
+              onMouseEnter={() => soundManager.play('hover')}
+              className={`p-6 sm:p-7 rounded-2xl bg-[#141415] border ${exp.borderColor} hover:bg-[#18181A] shadow-[0_10px_24px_rgba(0,0,0,0.85)] flex flex-col justify-between transition-all duration-300 hover:scale-[1.02]`}
             >
-              {/* Subtle Ambient Hover Light */}
-              <div className="absolute top-0 right-0 w-44 h-44 bg-accent-purple/10 rounded-full blur-3xl -z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
               <div>
-                {/* Header Icon + ID Badge */}
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-2xl shadow-inner group-hover:scale-105 transition-transform">
-                    {getServiceIcon(item.id)}
-                  </div>
-                  <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] text-text-muted">
-                    Domain 0{index + 1}
+                {/* Header Tag & Period */}
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold tracking-wider uppercase border ${exp.badgeBg}`}>
+                    {exp.type}
+                  </span>
+                  <span className="text-xs font-mono text-[#BBCCD7]/70 flex items-center gap-1">
+                    <FiCalendar className="text-[10px]" />
+                    {exp.period}
                   </span>
                 </div>
 
-                {/* Title & Subtitle */}
-                <h3 className="text-xl font-bold font-display text-white mb-2 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-accent-cyan group-hover:bg-clip-text transition-colors">
-                  {item.title}
+                {/* Role Title & Org */}
+                <h3 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-white hero-heading mb-1">
+                  {exp.role}
                 </h3>
-                <p className="text-xs sm:text-sm text-text-secondary leading-relaxed mb-6">
-                  {item.subtitle}
+                <p className={`text-xs font-mono font-semibold mb-4 ${exp.accentColor}`}>
+                  {exp.organization}
                 </p>
 
-                {/* Focus Key Points */}
-                <div className="space-y-2.5 mb-6">
-                  {item.points.map((point, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-text-muted">
-                      <FiCheckCircle className="text-accent-emerald text-sm flex-shrink-0 mt-0.5" />
-                      <span className="leading-snug text-text-secondary">{point}</span>
+                {/* Description */}
+                <p className="text-xs sm:text-sm text-[#BBCCD7] leading-relaxed mb-6 font-sans">
+                  {exp.description}
+                </p>
+
+                {/* Deliverables */}
+                <div className="space-y-2 mb-6">
+                  {exp.deliverables.map((deliv, idx) => (
+                    <div key={idx} className="flex items-start gap-2 text-xs text-[#D7E2EA]">
+                      <span className={`${exp.accentColor} mt-0.5 font-bold`}>▹</span>
+                      <span className="leading-snug">{deliv}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Tech Stack Pills */}
-              <div className="pt-4 border-t border-white/[0.06] flex flex-wrap gap-1.5">
-                {item.tech.map((t, idx) => (
+              <div className="pt-4 border-t border-white/10 flex flex-wrap gap-1.5">
+                {exp.tech.map((t, idx) => (
                   <span
                     key={idx}
-                    className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.06] text-text-secondary group-hover:text-text-primary transition-colors"
+                    className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[#BBCCD7]"
                   >
                     {t}
                   </span>
@@ -95,6 +97,7 @@ export default function Services() {
             </motion.div>
           ))}
         </div>
+
       </div>
     </section>
   );

@@ -1,50 +1,79 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import Lenis from 'lenis';
 import BackgroundEffects from './components/layout/BackgroundEffects';
 import Navbar from './components/layout/Navbar';
+import CustomCursor from './components/common/CustomCursor';
 import Hero from './components/sections/Hero';
-import About from './components/sections/About';
-import Services from './components/sections/Services';
-import Skills from './components/sections/Skills';
 import Projects from './components/sections/Projects';
-import GithubSection from './components/sections/GithubSection';
-import Education from './components/sections/Education';
+import Skills from './components/sections/Skills';
+import About from './components/sections/About';
 import Contact from './components/sections/Contact';
 
+const ResumeModal = React.lazy(() => import('./components/common/ResumeModal'));
+
 function App() {
+  const [isResumeOpen, setIsResumeOpen] = useState(false);
+
+  // Initialize smooth momentum scrolling with Lenis
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.5,
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+
+    const rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
+
+  const handleOpenResume = () => setIsResumeOpen(true);
+  const handleCloseResume = () => setIsResumeOpen(false);
+
   return (
-    <div className="min-h-screen bg-bg-dark text-text-primary relative selection:bg-purple-500/30 selection:text-white font-sans">
-      {/* 1. Atmospheric Ambient Background Effects */}
+    <div className="min-h-screen bg-[#141311] text-[#F2ECE2] relative selection:bg-[#E05A40] selection:text-[#FFFBF7] font-sans overflow-x-hidden">
+      {/* 1. Custom Interactive Cursor (desktop only) */}
+      <CustomCursor />
+
+      {/* 2. Atmospheric Ambient Lighting */}
       <BackgroundEffects />
 
-      {/* 2. Floating Sticky Navigation Bar */}
-      <Navbar />
+      {/* 3. Navigation Header */}
+      <Navbar onOpenResume={handleOpenResume} />
 
-      {/* 3. Main Journey Content */}
+      {/* 4. Streamlined Main Content */}
       <main className="relative z-10">
-        {/* 1. Hero */}
-        <Hero />
+        {/* Section 1: Home / Hero */}
+        <Hero onOpenResume={handleOpenResume} />
 
-        {/* 2. About / Story */}
-        <About />
-
-        {/* 3. Services / What I Build */}
-        <Services />
-
-        {/* 4. Skills / Tech Stack */}
-        <Skills />
-
-        {/* 5. Projects Case Studies */}
+        {/* Section 2: Projects (Projects First) */}
         <Projects />
 
-        {/* 6. Live GitHub Repositories */}
-        <GithubSection />
+        {/* Section 3: Skills */}
+        <Skills />
 
-        {/* 7. Education & Certifications */}
-        <Education />
+        {/* Section 4: About & Education (Merged) */}
+        <About onOpenResume={handleOpenResume} />
 
-        {/* 8. Contact & Footer */}
-        <Contact />
+        {/* Section 5: Contact */}
+        <Contact onOpenResume={handleOpenResume} />
       </main>
+
+      {/* 5. In-Browser Resume Modal */}
+      {isResumeOpen && (
+        <React.Suspense fallback={null}>
+          <ResumeModal isOpen={isResumeOpen} onClose={handleCloseResume} />
+        </React.Suspense>
+      )}
     </div>
   );
 }
